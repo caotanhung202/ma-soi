@@ -2,6 +2,7 @@ import { roleCanvas, playerCanvas, icon, torchFrames } from './sprites.js';
 import { startScene, setMood, setRain, lightning, howl } from './scene.js';
 import * as A from './audio.js';
 import { initFx, bloodRain, confetti, sparkle, shake, flash } from './fx.js';
+import { createVillage, BED_NAMES } from './village3d.js';
 
 // ============================================================ tiện ích
 const $ = (s, r = document) => r.querySelector(s);
@@ -231,6 +232,9 @@ function buildLobby() {
   const chat = makeChat();
   const roster = h('div', { class: 'roster' });
   const settings = h('div');
+  const vhost = h('div', { class: 'v3d' });
+  const v3d = createVillage(vhost);
+  const bedBox = h('div', { class: 'bedpick' });
   const codeEl = h('div', { class: 'code', title: 'Bấm để sao chép', onclick: copyInvite });
   const root = h('div', { class: 'lobby' },
     h('div', { class: 'lobby-head' },
@@ -240,11 +244,12 @@ function buildLobby() {
         h('button', { class: 'btn sm ghost', text: 'Rời làng', onclick: leave }))),
     h('div', { class: 'lobby-grid' },
       h('div', {},
+        v3d ? h('div', { class: 'panel v3d-panel' }, h('div', { class: 'ptitle', text: 'Ngôi làng của bạn' }), vhost, h('div', { class: 'hint', text: 'Chọn loại giường để nằm ngủ:' }), bedBox) : null,
         h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, 'Dân làng ', h('small', { class: 'cnt' })), roster),
         h('div', { class: 'panel', style: 'height:300px;display:flex;flex-direction:column' }, h('div', { class: 'ptitle', text: 'Quán rượu' }), chat.el)),
       h('div', { class: 'panel glow' }, settings)));
   app.replaceChildren(root);
-  S.lobby = { root, roster, settings, chat, codeEl, rosterSig: '', setSig: '', known: new Set(), cnt: $('.cnt', root) };
+  S.lobby = { root, roster, settings, chat, codeEl, v3d, bedBox, bedSig: '', rosterSig: '', setSig: '', known: new Set(), cnt: $('.cnt', root) };
 }
 
 function copyInvite() {
@@ -263,6 +268,14 @@ function updateLobby(st) {
   const L = S.lobby, me = st.players.find(p => p.id === st.me.id), isHost = st.me.host;
   L.codeEl.textContent = st.code;
   L.cnt.textContent = `${st.players.length}/${st.max}`;
+  if (L.v3d) L.v3d.update(st);
+  const mine = st.players.find(p => p.id === st.me.id);
+  const bsig = String(mine ? mine.bed : -1);
+  if (L.v3d && bsig !== L.bedSig) {
+    L.bedSig = bsig;
+    L.bedBox.replaceChildren(...BED_NAMES.map((n, i) => h('button', { class: 'btn sm' + (mine && mine.bed === i ? ' gold' : ''), text: n, 'aria-pressed': String(!!mine && mine.bed === i),
+      onclick: () => { A.sfx('select'); api('bed', { bed: i }).catch(() => {}); } })));
+  }
   const rsig = JSON.stringify(st.players.map(p => [p.id, p.name, p.connected, p.host, p.bot])) + isHost;
   if (rsig !== L.rosterSig) {
     L.rosterSig = rsig;
@@ -387,7 +400,10 @@ function buildGame() {
     h('button', { class: 'btn', 'data-t': 'village', text: 'Làng', onclick: () => setTab('village') }),
     h('button', { class: 'btn', 'data-t': 'chat', text: 'Chat', onclick: () => setTab('chat') }),
     h('button', { class: 'btn', 'data-t': 'notes', text: 'Sổ tay', onclick: () => setTab('notes') }));
+  const vhost = h('div', { class: 'v3d' });
+  g.v3d = createVillage(vhost);
   g.main = h('div', { class: 'main' },
+    g.v3d ? h('div', { class: 'panel v3d-panel' }, h('div', { class: 'ptitle', text: 'Ngôi làng' }), vhost) : null,
     h('div', { class: 'panel' }, h('div', { class: 'ptitle' }, 'Quảng trường ', g.plazaTitle), g.plaza),
     g.action);
   g.root = h('div', { class: 'game', 'data-tab': S.ui.tab },
@@ -427,6 +443,7 @@ function updateGame(st) {
   const [title, sub, ico] = phaseInfo(st);
   g.phase.replaceChildren(title, h('small', { text: sub }));
   if (g.pico.dataset.k !== ico) { g.pico.replaceChildren(icon(ico, 5)); g.pico.dataset.k = ico; }
+  if (g.v3d) g.v3d.update(st);
   updateStrip(st);
   updatePlaza(st);
   updateAction(st);
