@@ -107,6 +107,16 @@ def handle(body, ip='?'):
                 room.remove_player(p.id)
         elif op == 'chat':
             room.chat_post(p, body.get('text', ''))
+        elif op == 'bed':
+            try:
+                b = int(body.get('bed'))
+            except (TypeError, ValueError):
+                raise GameError('Loại giường không hợp lệ.')
+            if not 0 <= b <= 3:
+                raise GameError('Loại giường không hợp lệ.')
+            if room.phase not in ('lobby', 'over'):
+                raise GameError('Chỉ đổi giường được ở phòng chờ.')
+            p.bed = b
         elif op == 'gm':
             room.gm_op(p, body.get('action') or {})
         elif op == 'act':
