@@ -52,6 +52,7 @@ class Player:
         self.seen = clock()
         self.last_chat = 0.0
         self.next_at = 0.0
+        self.bed = 0               # loại giường: 0 rơm, 1 gỗ, 2 hoàng gia, 3 võng
         self.reset()
 
     def reset(self):
@@ -174,6 +175,8 @@ class Room:
             name = '%s %d' % (base, k)
             k += 1
         p = Player(name, bot)
+        if bot:
+            p.bed = random.randint(0, 3)
         self.players.append(p)
         if self.host is None and not bot:
             self.host = p.id
@@ -899,7 +902,7 @@ class Room:
         show_votes = ph in ('lynch', 'over') or (ph == 'vote' and self.settings['public_votes'])
         players = []
         for i, p in enumerate(self.players):
-            d = dict(id=p.id, name=p.name, seat=i, alive=p.alive, bot=p.bot, connected=p.connected,
+            d = dict(id=p.id, name=p.name, seat=i, alive=p.alive, bot=p.bot, connected=p.connected, bed=p.bed,
                      host=(p.id == self.host), ready=p.ready, revealed=p.revealed, canVote=p.can_vote)
             if ph != 'lobby' and (p.id == me.id or p.revealed or spectator or (is_wolf(me) and is_wolf(p))):
                 d['role'] = p.role
