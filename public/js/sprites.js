@@ -268,14 +268,48 @@ const draw = {
   },
 };
 
-// Bản vẽ người chơi chưa lộ vai: trùm đầu với màu riêng mỗi người
+// Đứa trẻ làng ngây thơ: mỗi người một kiểu tóc và màu áo riêng (theo hue)
+const HAIRS = ['#6a4428', '#c9822e', '#2e2a3a', '#a85a32', '#e0b04a', '#4a3a5a'];
+function kid(P, hue, dead) {
+  const style = Math.floor(hue / 7) % 3;
+  const hair = dead ? '#9a98a6' : HAIRS[Math.floor(hue / 11) % HAIRS.length];
+  const cloth = dead ? '#8a8896' : hsl(hue, 48, 52);
+  const skin = dead ? '#e4dcd8' : '#f6d2ac';
+  bust(P, cloth, { skin, noFace: true });
+  P.row(11, 6, 9, '#f4ecd8'); P.row(12, 7, 8, '#f4ecd8');
+  const hl = shade(hair, 1.3);
+  P.row(3, 5, 10, hair); P.row(4, 4, 11, hair); P.row(5, 4, 11, hair);
+  P.p(5, 3, hl); P.p(6, 3, hl);
+  P.p(7, 5, skin); P.p(8, 5, skin);
+  P.p(4, 6, hair); P.p(11, 6, hair); P.p(4, 7, hair); P.p(11, 7, hair);
+  if (style === 1) {
+    P.r(2, 6, 2, 4, hair); P.r(12, 6, 2, 4, hair); P.p(2, 10, hl); P.p(13, 10, hl);
+    P.p(3, 5, dead ? '#ccc' : '#ff8fb0'); P.p(12, 5, dead ? '#ccc' : '#ff8fb0');
+  } else if (style === 2) {
+    P.r(6, 1, 4, 2, hair); P.p(6, 1, hl); P.p(7, 1, hl);
+    P.p(10, 2, dead ? '#ccc' : '#ff8fb0'); P.p(11, 2, dead ? '#ccc' : '#ff8fb0');
+  } else {
+    P.p(4, 3, hair); P.p(11, 3, hair); P.p(8, 2, hair); P.p(7, 2, hair);
+  }
+  if (dead) {
+    P.row(6, 5, 6, EYE); P.row(6, 9, 10, EYE);
+    P.row(0, 5, 10, '#ffe58a');
+    P.p(7, 8, '#c28a8a'); P.p(8, 8, '#c28a8a');
+  } else {
+    P.p(5, 6, '#fff'); P.p(6, 6, EYE); P.p(5, 7, EYE); P.p(6, 7, EYE);
+    P.p(9, 6, '#fff'); P.p(10, 6, EYE); P.p(9, 7, EYE); P.p(10, 7, EYE);
+    P.p(4, 8, '#ff9aa8'); P.p(11, 8, '#ff9aa8'); P.p(5, 8, '#f9b4b0'); P.p(10, 8, '#f9b4b0');
+    P.p(7, 8, '#c25a5a'); P.p(8, 8, '#c25a5a');
+  }
+}
+
+// Bản vẽ người chơi chưa lộ vai: trẻ làng dễ thương với màu riêng mỗi người
 export function playerSprite(hue, dead = false) {
   const key = 'p:' + hue + ':' + dead;
   if (cache.has(key)) return cache.get(key);
   const P = new Pix(18, 18);
   const inner = new Pix(16, 16);
-  const col = dead ? '#4a4850' : hsl(hue, 38, 36);
-  draw.unknown(inner, col);
+  kid(inner, hue, dead);
   blit(P, inner.finish());
   const c = P.canvas(1);
   cache.set(key, c);
