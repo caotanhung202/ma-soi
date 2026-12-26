@@ -444,3 +444,7 @@ main, .actionbox { min-width: 0; }
 .v3d::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px 10px rgba(0,0,0,.55); }
 .bedpick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 @media (max-width: 960px) { .v3d { height: 230px; } }
+/* Quản Trò: bảng điều khiển ở trên cùng, rồi tới danh sách người chơi, cảnh 3D xuống cuối */
+.main.gm { display: flex; flex-direction: column; }
+.main.gm .actionbox { order: -1; margin: 0 0 12px; }
+.main.gm .v3d-panel { order: 1; margin-top: 12px; }
