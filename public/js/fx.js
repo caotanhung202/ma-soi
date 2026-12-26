@@ -6,6 +6,39 @@ export function initFx(canvas, flash, app) {
   cv = canvas; ctx = cv.getContext('2d'); flashEl = flash; appEl = app;
   const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
   size(); addEventListener('resize', size);
+  startSnow();
+}
+
+// ---- Tuyết rơi nhẹ, chạy liên tục phía sau mọi hiệu ứng khác
+let snow = [], snowOn = false;
+function snowTarget() { return Math.max(30, Math.min(140, Math.round(cv.width / 11))); }
+function newFlake(top) {
+  const big = Math.random() < 0.22;
+  return {
+    x: Math.random() * cv.width, y: top ? -10 - Math.random() * 40 : Math.random() * cv.height,
+    s: big ? PX : PX / 2, vy: (big ? 38 : 22) + Math.random() * 26, sw: 6 + Math.random() * 16,
+    ph: Math.random() * 6.28, a: big ? 0.9 : 0.55,
+  };
+}
+export function startSnow() {
+  if (reduced() || snowOn) return;
+  snowOn = true;
+  for (let i = 0; i < snowTarget(); i++) snow.push(newFlake(false));
+  start();
+}
+export function stopSnow() { snowOn = false; snow = []; }
+function drawSnow(dt, ts) {
+  if (!snowOn) return;
+  while (snow.length < snowTarget()) snow.push(newFlake(true));
+  ctx.fillStyle = '#f4f8ff';
+  for (const f of snow) {
+    f.y += f.vy * dt;
+    const x = f.x + Math.sin(ts / 1000 * 0.9 + f.ph) * f.sw;
+    if (f.y > cv.height + 8) { Object.assign(f, newFlake(true)); continue; }
+    ctx.globalAlpha = f.a;
+    ctx.fillRect(Math.round(x / 2) * 2, Math.round(f.y / 2) * 2, f.s, f.s);
+  }
+  ctx.globalAlpha = 1;
 }
 
 function reduced() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -27,7 +60,8 @@ function loop(ts) {
     ctx.fillRect(Math.round(p.x / PX) * PX, Math.round(p.y / PX) * PX, p.s, p.s);
   }
   ctx.globalAlpha = 1;
-  if (parts.length) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+  drawSnow(dt, ts);
+  if (parts.length || snowOn) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
 }
 
 function add(p) { parts.push(p); }
