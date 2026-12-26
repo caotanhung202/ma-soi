@@ -6,3 +6,4 @@ services:
     buildCommand: "echo no build needed"
     startCommand: python server.py
     healthCheckPath: /api/ping
+    region: singapore
