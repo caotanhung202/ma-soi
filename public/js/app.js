@@ -440,6 +440,7 @@ async function leaveGame() {
 function updateGame(st) {
   const g = S.game, me = st.me;
   g.roleBtn.classList.toggle('hide', !!me.gm);
+  g.main.classList.toggle('gm', !!me.gm);       // Quản Trò: bảng điều khiển lên trên cùng
   const [title, sub, ico] = phaseInfo(st);
   g.phase.replaceChildren(title, h('small', { text: sub }));
   if (g.pico.dataset.k !== ico) { g.pico.replaceChildren(icon(ico, 5)); g.pico.dataset.k = ico; }
